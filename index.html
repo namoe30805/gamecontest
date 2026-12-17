@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>공 막기 게임</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#87ceeb;
+}
+canvas{
+  background:#222;
+  display:block;
+  margin:auto;
+}
+</style>
+</head>
+
+<body>
+<canvas id="game" width="400" height="600"></canvas>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let shield={x:170,y:550,w:60,h:15};
+let balls=[];
+let score=0;
+let miss=0;
+let speed=2;
+
+document.addEventListener("mousemove",e=>{
+  let rect=canvas.getBoundingClientRect();
+  shield.x=e.clientX-rect.left-30;
+});
+
+function makeBall(){
+ balls.push({
+  x:Math.random()*380,
+  y:0,
+  r:10
+ });
+}
+
+function update(){
+ ctx.clearRect(0,0,400,600);
+
+ // 방패
+ ctx.fillStyle="white";
+ ctx.fillRect(shield.x,shield.y,shield.w,shield.h);
+
+ // 공
+ ctx.fillStyle="red";
+ balls.forEach((b,i)=>{
+  b.y+=speed;
+  ctx.beginPath();
+  ctx.arc(b.x,b.y,b.r,0,Math.PI*2);
+  ctx.fill();
+
+  if(b.y>540 && b.x>shield.x && b.x<shield.x+shield.w){
+    score++;
+    balls.splice(i,1);
+  }
+
+  if(b.y>600){
+    miss++;
+    balls.splice(i,1);
+  }
+ });
+
+ ctx.fillStyle="white";
+ ctx.font="20px Arial";
+ ctx.fillText("점수: "+score,10,30);
+ ctx.fillText("놓침: "+miss+"/3",10,55);
+
+ if(miss>=3){
+  alert("게임 종료! 점수:"+score);
+  location.reload();
+ }
+
+ speed+=0.0005;
+
+ requestAnimationFrame(update);
+}
+
+setInterval(makeBall,800);
+update();
+</script>
+
+</body>
+</html>
